@@ -238,8 +238,9 @@ job_ai_platform/
 │   ├── knowledge-service/             ← 知识库服务（架子）
 │   └── recommend-service/             ← 推荐服务（架子）
 │
-├── login.html                        ← 前端登录页
-├── dashboard.html                    ← 前端仪表盘
+├── frontend/                         ← 前端页面
+│   ├── login.html                    ← 登录页
+│   └── dashboard.html                ← 仪表盘
 └── init.sql                          ← 数据库初始化脚本
 ```
 
