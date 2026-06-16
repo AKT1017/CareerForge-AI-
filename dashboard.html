@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerForge AI · 仪表盘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg-side: #0f1217;
+    --bg-card: #181d24;
+    --bg-hover: #1e2530;
+    --bg-input: #1a2028;
+    --border: #2a323d;
+    --text: #edf2f7;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #f59e0b;
+    --accent-glow: rgba(245,158,11,0.12);
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --sidebar-w: 230px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font); background: var(--bg); color: var(--text);
+    display: flex; min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg-side);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+  .sidebar-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 8px; margin-bottom: 32px;
+  }
+  .sidebar-brand .icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #0a0c0f;
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .sidebar-brand span {
+    font-size: 17px; font-weight: 800; letter-spacing: -0.2px;
+  }
+  .sidebar-brand span em { font-style: normal; color: var(--accent); }
+
+  .nav { flex: 1; }
+  .nav-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text-muted); padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; margin-bottom: 2px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: var(--bg-hover); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-glow); color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-item .nav-icon { font-size: 16px; width: 22px; text-align: center; }
+
+  .sidebar-footer { padding-top: 16px; border-top: 1px solid var(--border); }
+
+  /* ── Main content ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1; padding: 32px 40px 40px;
+    max-width: calc(100vw - var(--sidebar-w));
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .topbar h1 {
+    font-size: 24px; font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .topbar h1 span { color: var(--accent); }
+  .topbar-right {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .user-badge {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 14px 6px 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px;
+  }
+  .user-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #0a0c0f;
+  }
+  .user-info { line-height: 1.3; }
+  .user-info .name { font-weight: 600; font-size: 13px; }
+  .user-info .role { font-size: 11px; color: var(--text-muted); }
+  .btn-logout {
+    padding: 6px 14px; border: 1px solid var(--border);
+    border-radius: 100px; background: transparent;
+    color: var(--text-muted); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .btn-logout:hover {
+    background: rgba(239,68,68,0.1);
+    border-color: rgba(239,68,68,0.3);
+    color: var(--red);
+  }
+
+  /* ── Service grid ── */
+  .section-title {
+    font-size: 16px; font-weight: 600;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .badge {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+  }
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .service-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .service-card:hover { border-color: #3a4450; }
+  .service-card .top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .service-card .name {
+    font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .service-card .name .icon { font-size: 15px; }
+  .service-card .port {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-muted);
+  }
+  .service-card .desc {
+    font-size: 12px; color: var(--text-secondary);
+    line-height: 1.5; margin-bottom: 10px;
+  }
+  .service-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .status-dot.online { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,0.3); }
+  .status-dot.offline { background: var(--red); box-shadow: 0 0 6px rgba(239,68,68,0.3); }
+  .status-dot.checking { background: var(--text-muted); }
+
+  /* ── Welcome ── */
+  .welcome {
+    background: linear-gradient(135deg, var(--bg-card), #1a1f2a);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .welcome h2 {
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .welcome h2 span { color: var(--accent); }
+  .welcome p {
+    font-size: 14px; color: var(--text-secondary);
+  }
+  .welcome .shield {
+    font-size: 36px; opacity: 0.6;
+  }
+
+  /* ── Module detail (empty state) ── */
+  .module-detail {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    text-align: center;
+  }
+  .module-detail .big-icon { font-size: 48px; margin-bottom: 12px; }
+  .module-detail h3 {
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .module-detail p {
+    font-size: 14px; color: var(--text-secondary);
+    max-width: 360px; margin: 0 auto 20px;
+    line-height: 1.6;
+  }
+  .module-detail .placeholder {
+    display: inline-block;
+    padding: 8px 20px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 100px;
+    font-size: 12px; font-weight: 600;
+  }
+  .module-detail .placeholder { background: rgba(245,158,11,0.1); }
+
+  /* ── Sections toggle ── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+  .page-section.active .service-grid {
+    animation: fadeUp 0.35s ease-out;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .sidebar { width: 64px; padding: 16px 10px; }
+    .sidebar-brand span, .nav-label, .nav-item span:not(.nav-icon) { display: none; }
+    .nav-item { justify-content: center; padding: 10px; }
+    .sidebar-brand { justify-content: center; }
+    .main { margin-left: 64px; padding: 20px; }
+    .service-grid { grid-template-columns: 1fr; }
+    .welcome { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="icon">⚡</div>
+    <span>Career<em>Forge</em></span>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">导航</div>
+    <a class="nav-item active" data-page="overview" href="#">
+      <span class="nav-icon">◉</span><span>总览</span>
+    </a>
+    <a class="nav-item" data-page="resume" href="#">
+      <span class="nav-icon">📄</span><span>简历服务</span>
+    </a>
+    <a class="nav-item" data-page="interview" href="#">
+      <span class="nav-icon">🎤</span><span>面试服务</span>
+    </a>
+    <a class="nav-item" data-page="knowledge" href="#">
+      <span class="nav-icon">📚</span><span>知识库</span>
+    </a>
+    <a class="nav-item" data-page="recommend" href="#">
+      <span class="nav-icon">🎯</span><span>岗位推荐</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="nav-item" data-page="profile" href="#">
+      <span class="nav-icon">👤</span><span>个人中心</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <h1><span>●</span> 仪表盘</h1>
+    <div class="topbar-right">
+      <div class="user-badge" id="userBadge">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-info">
+          <div class="name" id="userName">admin</div>
+          <div class="role" id="userRole">ADMIN</div>
+        </div>
+      </div>
+      <button class="btn-logout" id="logoutBtn">退出登录</button>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: Overview ===== -->
+  <div class="page-section active" id="page-overview">
+
+    <div class="welcome">
+      <div>
+        <h2>欢迎回来，<span id="welcomeName">用户</span> 👋</h2>
+        <p>CareerForge AI 智能求职赋能平台 · 所有服务运行状态一览</p>
+      </div>
+      <div class="shield">🛡</div>
+    </div>
+
+    <div class="section-title">
+      微服务状态 <span class="badge" id="serviceCount">检查中…</span>
+    </div>
+    <div class="service-grid" id="serviceGrid">
+      <div class="service-card">
+        <div class="top">
+          <div class="name"><span class="icon">🔐</span> user-service</div>
+          <span class="port">:8081</span>
+        </div>
+        <div class="desc">用户认证、JWT 签发、配额管理</div>
+        <div class="service-status">
+          <span class="status-dot checking" data-service="user"></span>
+          <span>检查中…</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="top">
+          <div class="name"><span class="icon">📄</span> resume-service</div>
+          <span class="port">:8082</span>
+        </div>
+        <div class="desc">简历上传解析、AI 优化、PDF 导出</div>
+        <div class="service-status">
+          <span class="status-dot checking" data-service="resume"></span>
+          <span>检查中…</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="top">
+          <div class="name"><span class="icon">🎤</span> interview-service</div>
+          <span class="port">:8083</span>
+        </div>
+        <div class="desc">模拟面试、AI 出题、多维评价</div>
+        <div class="service-status">
+          <span class="status-dot checking" data-service="interview"></span>
+          <span>检查中…</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="top">
+          <div class="name"><span class="icon">📚</span> knowledge-service</div>
+          <span class="port">:8084</span>
+        </div>
+        <div class="desc">面经知识库、RAG 问答、文档管理</div>
+        <div class="service-status">
+          <span class="status-dot checking" data-service="knowledge"></span>
+          <span>检查中…</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="top">
+          <div class="name"><span class="icon">🎯</span> recommend-service</div>
+          <span class="port">:8085</span>
+        </div>
+        <div class="desc">岗位语义搜索、混合排序、个性化推荐</div>
+        <div class="service-status">
+          <span class="status-dot checking" data-service="recommend"></span>
+          <span>检查中…</span>
+        </div>
+      </div>
+      <div class="service-card" style="border-color: rgba(245,158,11,0.2)">
+        <div class="top">
+          <div class="name"><span class="icon">🌐</span> gateway</div>
+          <span class="port">:8086</span>
+        </div>
+        <div class="desc">API 网关、路由分发、JWT 鉴权</div>
+        <div class="service-status">
+          <span class="status-dot checking" data-service="gateway"></span>
+          <span>检查中…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">快速入口</div>
+    <div class="service-grid">
+      <div class="service-card" style="cursor:pointer" onclick="navigateTo('resume')">
+        <div class="top"><div class="name"><span class="icon">📄</span> 简历优化</div></div>
+        <div class="desc">上传简历 → AI 分析 → 优化建议 → PDF 导出</div>
+      </div>
+      <div class="service-card" style="cursor:pointer" onclick="navigateTo('interview')">
+        <div class="top"><div class="name"><span class="icon">🎤</span> 模拟面试</div></div>
+        <div class="desc">AI 出题 → 实时回答 → 多维评价 → 面试报告</div>
+      </div>
+      <div class="service-card" style="cursor:pointer" onclick="navigateTo('knowledge')">
+        <div class="top"><div class="name"><span class="icon">📚</span> 知识库问答</div></div>
+        <div class="desc">上传面经 → RAG 检索 → AI 回答（含引用溯源）</div>
+      </div>
+      <div class="service-card" style="cursor:pointer" onclick="navigateTo('recommend')">
+        <div class="top"><div class="name"><span class="icon">🎯</span> 岗位推荐</div></div>
+        <div class="desc">语义搜索 → 混合排序 → AI 重排 → 匹配理由</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: Resume ===== -->
+  <div class="page-section" id="page-resume">
+    <div class="module-detail">
+      <div class="big-icon">📄</div>
+      <h3>简历服务</h3>
+      <p>简历解析、AI 优化、PDF 导出等功能正在开发中，敬请期待。</p>
+      <div class="placeholder">🛠 开发中</div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: Interview ===== -->
+  <div class="page-section" id="page-interview">
+    <div class="module-detail">
+      <div class="big-icon">🎤</div>
+      <h3>模拟面试</h3>
+      <p>AI 出题引擎、实时对话、多维评分、面试报告等功能正在开发中。</p>
+      <div class="placeholder">🛠 开发中</div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: Knowledge ===== -->
+  <div class="page-section" id="page-knowledge">
+    <div class="module-detail">
+      <div class="big-icon">📚</div>
+      <h3>知识库问答</h3>
+      <p>面经文档管理、RAG 混合检索、AI 引用溯源等功能正在开发中。</p>
+      <div class="placeholder">🛠 开发中</div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: Recommend ===== -->
+  <div class="page-section" id="page-recommend">
+    <div class="module-detail">
+      <div class="big-icon">🎯</div>
+      <h3>岗位推荐</h3>
+      <p>语义搜索、混合排序、AI 重排、个性化推荐等功能正在开发中。</p>
+      <div class="placeholder">🛠 开发中</div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: Profile ===== -->
+  <div class="page-section" id="page-profile">
+    <div class="module-detail">
+      <div class="big-icon">👤</div>
+      <h3>个人中心</h3>
+      <p>用户信息、配额管理、使用统计等功能正在开发中。</p>
+      <div class="placeholder">🛠 开发中</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const GATEWAY = 'http://localhost:8086';
+  const SERVICES = [
+    { id: 'user',      name: 'user-service',      port: 8081, endpoint: '/actuator/ping' },
+    { id: 'resume',    name: 'resume-service',     port: 8082, endpoint: '/actuator/ping' },
+    { id: 'interview', name: 'interview-service',  port: 8083, endpoint: '/actuator/ping' },
+    { id: 'knowledge', name: 'knowledge-service',  port: 8084, endpoint: '/actuator/ping' },
+    { id: 'recommend', name: 'recommend-service',  port: 8085, endpoint: '/actuator/ping' },
+    { id: 'gateway',   name: 'gateway',            port: 8086, endpoint: '/actuator/ping' },
+  ];
+
+  /* ── Check auth ── */
+  const token = localStorage.getItem('cf_token');
+  if (!token && !window.location.href.includes('login.html')) {
+    window.location.href = 'login.html';
+  }
+
+  /* ── Load user info ── */
+  function loadUser() {
+    try {
+      const u = JSON.parse(localStorage.getItem('cf_user') || '{}');
+      if (u.userId) {
+        document.getElementById('userName').textContent = u.userId === 1 ? 'admin' : 'user';
+        document.getElementById('userRole').textContent = u.role || 'USER';
+        document.getElementById('welcomeName').textContent = u.userId === 1 ? 'admin' : 'user';
+        document.getElementById('userAvatar').textContent =
+          (u.userId === 1 ? 'A' : 'U');
+      }
+    } catch(e) {}
+  }
+  loadUser();
+
+  /* ── Logout ── */
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('cf_token');
+    localStorage.removeItem('cf_refresh');
+    localStorage.removeItem('cf_user');
+    window.location.href = 'login.html';
+  });
+
+  /* ── Navigation ── */
+  function navigateTo(page) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+    document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+    const section = document.getElementById(`page-${page}`);
+    if (section) section.classList.add('active');
+    // Update topbar title
+    const titles = {
+      overview: '● 仪表盘', resume: '📄 简历服务', interview: '🎤 面试服务',
+      knowledge: '📚 知识库', recommend: '🎯 岗位推荐', profile: '👤 个人中心'
+    };
+    document.querySelector('.topbar h1').innerHTML = `<span>${titles[page]?.split(' ')[0]}</span> ${titles[page]?.split(' ').slice(1).join(' ') || '仪表盘'}`;
+  }
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo(el.dataset.page);
+    });
+  });
+
+  /* ── Health checks ── */
+  async function checkServices() {
+    const dots = document.querySelectorAll('.status-dot[data-service]');
+    let online = 0;
+
+    for (const svc of SERVICES) {
+      const dot = document.querySelector(`.status-dot[data-service="${svc.id}"]`);
+      const statusText = dot?.nextElementSibling;
+      if (!dot) continue;
+
+      try {
+        const res = await fetch(`http://localhost:${svc.port}${svc.endpoint}`, {
+          signal: AbortSignal.timeout(3000)
+        });
+        const ok = res.ok;
+        dot.className = `status-dot ${ok ? 'online' : 'offline'}`;
+        dot.style.setProperty('--dot-color', ok ? 'var(--green)' : 'var(--red)');
+        if (statusText) statusText.textContent = ok ? '运行中' : '异常';
+        if (ok) online++;
+      } catch {
+        dot.className = 'status-dot offline';
+        if (statusText) statusText.textContent = '离线';
+      }
+    }
+
+    document.getElementById('serviceCount').textContent = `${online}/${SERVICES.length} 在线`;
+  }
+
+  checkServices();
+</script>
+</body>
+</html>

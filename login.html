@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerForge AI · 登录</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0c0f;
+    --bg-secondary: #111418;
+    --bg-card: #181d24;
+    --bg-input: #1a2028;
+    --border: #2a323d;
+    --border-focus: #f59e0b;
+    --text-primary: #edf2f7;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #f59e0b;
+    --accent-glow: rgba(245, 158, 11, 0.15);
+    --accent-dim: rgba(245, 158, 11, 0.08);
+    --success: #22c55e;
+    --error: #ef4444;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'DM Mono', 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Animated background grid ── */
+  .grid-bg {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(245, 158, 11, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 158, 11, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── Ambient orbs ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: rgba(245, 158, 11, 0.06);
+    top: -200px; right: -100px;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: rgba(59, 130, 246, 0.05);
+    bottom: -150px; left: -150px;
+  }
+
+  /* ── Main card ── */
+  .container {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 440px;
+    padding: 24px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+  }
+
+  /* subtle top accent line */
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 40px; right: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    border-radius: 0 0 2px 2px;
+  }
+
+  /* ── Logo / Brand ── */
+  .brand {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .brand-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: #0a0c0f;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .brand-text {
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .brand-text span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 14px; color: var(--text-secondary);
+    line-height: 1.5; margin-bottom: 32px;
+    padding-left: 54px;
+  }
+
+  /* ── Form ── */
+  .form-group { margin-bottom: 20px; }
+
+  .form-group label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .input-wrapper {
+    position: relative;
+  }
+
+  .input-wrapper input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .input-wrapper input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input-wrapper input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  /* ── Submit button ── */
+  .btn-submit {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    color: #0a0c0f;
+    font-family: var(--font-sans);
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.25s, opacity 0.25s;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled {
+    opacity: 0.5; cursor: not-allowed;
+    transform: none; box-shadow: none;
+  }
+
+  /* ── Loading state ── */
+  .btn-loading { position: relative; color: transparent !important; }
+  .btn-loading::after {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    width: 20px; height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid rgba(0,0,0,0.2);
+    border-top-color: #0a0c0f;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Result panel ── */
+  .result-panel {
+    display: none;
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+  }
+
+  .result-panel.visible { display: block; }
+  .result-panel.success { border-color: rgba(34,197,94,0.3); }
+  .result-panel.error { border-color: rgba(239,68,68,0.3); }
+
+  .result-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .result-header .icon { font-size: 16px; }
+  .result-panel.success .result-header { color: var(--success); }
+  .result-panel.error .result-header { color: var(--error); }
+
+  .result-body {
+    font-family: var(--font-mono);
+    font-size: 12px; line-height: 1.7;
+    color: var(--text-secondary);
+    word-break: break-all;
+  }
+
+  .result-body .field { margin-bottom: 4px; }
+  .result-body .field-key { color: var(--text-muted); }
+  .result-body .field-value { color: var(--text-primary); }
+  .result-body .token-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.6;
+    user-select: all;
+    cursor: text;
+  }
+  .result-body .token-box:hover {
+    background: rgba(0,0,0,0.35);
+  }
+
+  /* ── Test accounts hint ── */
+  .test-hint {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-dim);
+    border: 1px solid rgba(245, 158, 11, 0.15);
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .test-hint strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .test-hint code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-primary);
+    background: rgba(0,0,0,0.25);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .test-hint .row { display: flex; gap: 12px; align-items: baseline; }
+  .test-hint .row + .row { margin-top: 4px; }
+  .test-hint .tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0a0c0f;
+  }
+  .test-hint .tag.admin { background: var(--accent); }
+  .test-hint .tag.user { background: #3b82f6; }
+
+  /* ── Error message ── */
+  .field-error {
+    font-size: 13px;
+    color: var(--error);
+    margin-top: 6px;
+    display: none;
+  }
+  .field-error.visible { display: block; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .footer a { color: var(--text-secondary); text-decoration: none; }
+  .footer a:hover { color: var(--accent); }
+
+  /* ── Entry animation ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeUp 0.6s ease-out; }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .container { padding: 16px; }
+    .card { padding: 32px 24px 28px; }
+    .brand-text { font-size: 19px; }
+    .subtitle { padding-left: 0; margin-top: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="container">
+
+  <div class="card">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">Career<span>Forge</span> AI</div>
+    </div>
+    <p class="subtitle">登录到智能求职平台 · 输入你的凭证</p>
+
+    <!-- Login form -->
+    <form id="loginForm" autocomplete="off">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <div class="input-wrapper">
+          <input type="text" id="username" placeholder="输入用户名" value="admin" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">密码</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" placeholder="输入密码" value="admin123">
+        </div>
+        <div class="field-error" id="fieldError">用户名或密码不能为空</div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">登 录</button>
+    </form>
+
+    <!-- Result panel -->
+    <div class="result-panel" id="resultPanel">
+      <div class="result-header">
+        <span class="icon" id="resultIcon">✓</span>
+        <span id="resultTitle">登录成功</span>
+      </div>
+      <div class="result-body" id="resultBody"></div>
+    </div>
+
+    <!-- Test accounts -->
+    <div class="test-hint">
+      <strong>测试账号</strong>
+      <div class="row">
+        <span><span class="tag admin">Admin</span></span>
+        <span><code>admin</code> / <code>admin123</code></span>
+      </div>
+      <div class="row">
+        <span><span class="tag user">User</span></span>
+        <span><code>user</code> / <code>user123</code></span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <a href="http://localhost:8086" target="_blank" rel="noopener">CareerForge AI</a>
+    &nbsp;·&nbsp; API Gateway 8086
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('loginForm');
+  const username = document.getElementById('username');
+  const password = document.getElementById('password');
+  const submitBtn = document.getElementById('submitBtn');
+  const resultPanel = document.getElementById('resultPanel');
+  const resultIcon = document.getElementById('resultIcon');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultBody = document.getElementById('resultBody');
+  const fieldError = document.getElementById('fieldError');
+
+  const API_BASE = 'http://localhost:8086';
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    submitBtn.classList.toggle('btn-loading', loading);
+    submitBtn.textContent = loading ? '' : '登 录';
+  }
+
+  function showResult(success, data) {
+    resultPanel.className = 'result-panel visible';
+    resultPanel.classList.add(success ? 'success' : 'error');
+
+    if (success) {
+      const d = data.data;
+      // 保存登录状态到 localStorage
+      localStorage.setItem('cf_token', d.accessToken);
+      localStorage.setItem('cf_refresh', d.refreshToken);
+      localStorage.setItem('cf_user', JSON.stringify({
+        userId: d.userId, role: d.role
+      }));
+      // 跳转到仪表盘
+      window.location.href = 'dashboard.html';
+    } else {
+      resultIcon.textContent = '✕';
+      resultTitle.textContent = '登录失败';
+
+      const msg = data.message || '请求失败，请检查网络或 API 地址';
+      const code = data.code ? ` (${data.code})` : '';
+      resultBody.innerHTML = `
+        <div class="field">
+          <span class="field-value">${msg}${code}</span>
+        </div>
+      `;
+    }
+  }
+
+  // Hide result on new input
+  username.addEventListener('input', () => {
+    resultPanel.classList.remove('visible');
+    fieldError.classList.remove('visible');
+  });
+  password.addEventListener('input', () => {
+    resultPanel.classList.remove('visible');
+    fieldError.classList.remove('visible');
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fieldError.classList.remove('visible');
+
+    const user = username.value.trim();
+    const pass = password.value.trim();
+
+    if (!user || !pass) {
+      fieldError.textContent = '用户名或密码不能为空';
+      fieldError.classList.add('visible');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+
+      const data = await res.json();
+
+      if (data.code === 0 && data.data) {
+        showResult(true, data);
+      } else {
+        showResult(false, data);
+      }
+    } catch (err) {
+      showResult(false, {
+        message: '无法连接到服务器 (' + err.message + ')',
+        code: -1
+      });
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  // 手动输入登录，不自动提交
+</script>
+</body>
+</html>

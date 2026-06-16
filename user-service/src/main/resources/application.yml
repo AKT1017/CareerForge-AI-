@@ -1,0 +1,27 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+  threads:
+    virtual:
+      enabled: true
+
+  # MySQL 数据库（开发环境）
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/careerforge?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: mzmyjjh101010kx
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+# JWT 密钥（开发环境，生产应外部化到 Nacos）
+jwt:
+  secret: careerforge-dev-secret-key-2024-must-be-at-least-256-bits-long

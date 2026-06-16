@@ -1,0 +1,63 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: gateway
+  threads:
+    virtual:
+      enabled: true
+
+  cloud:
+    gateway:
+      # 全局过滤器开关
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin
+
+      routes:
+        # ---------- 用户服务 ----------
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/v1/auth/**, /v1/users/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- 简历服务 ----------
+        - id: resume-service
+          uri: lb://resume-service
+          predicates:
+            - Path=/v1/resumes/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- 推荐服务 ----------
+        - id: recommend-service
+          uri: lb://recommend-service
+          predicates:
+            - Path=/v1/recommend/**, /v1/jobs/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- 面试服务 ----------
+        - id: interview-service
+          uri: lb://interview-service
+          predicates:
+            - Path=/v1/interviews/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- 知识库服务 ----------
+        - id: knowledge-service
+          uri: lb://knowledge-service
+          predicates:
+            - Path=/v1/knowledge/**
+          filters:
+            - StripPrefix=0
+
+      # HTTP 客户端配置
+      httpclient:
+        pool:
+          max-connections: 200
+        connect-timeout: 5000
+        response-timeout: 30s
